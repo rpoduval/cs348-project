@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .DS_Store
 .env
+
+# Local-only: Claude handoff notes and course handouts
+project-context/
+CLAUDE.md
