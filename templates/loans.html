@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Loans</h1>
+<table>
+  <tr>
+    <th>ID</th><th>Item</th><th>Member</th>
+    <th>Checked out</th><th>Due</th><th>Returned</th><th>Status</th>
+  </tr>
+  {% for loan in loans %}
+  <tr>
+    <td>{{ loan.loan_id }}</td>
+    <td>{{ loan.title }}</td>
+    <td>{{ loan.member }}</td>
+    <td>{{ loan.checkout_date }}</td>
+    <td>{{ loan.due_date }}</td>
+    <td>{{ loan.return_date or "" }}</td>
+    <td>{{ loan.status }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}
