@@ -5,7 +5,7 @@
   <title>Club Lending Library</title>
   <style>
     body { font-family: sans-serif; margin: 2rem; }
-    nav a { margin-right: 1rem; }
+    nav a, form label { margin-right: 1rem; }
     table { border-collapse: collapse; }
     th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; }
   </style>
@@ -14,6 +14,7 @@
   <nav>
     <a href="{{ url_for('list_loans') }}">Loans</a>
     <a href="{{ url_for('new_loan') }}">New loan</a>
+    <a href="{{ url_for('report') }}">Report</a>
   </nav>
   {% block content %}{% endblock %}
 </body>

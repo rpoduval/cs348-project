@@ -97,5 +97,61 @@ def delete_loan(loan_id):
     return redirect(url_for("list_loans"))
 
 
+@app.route("/report")
+def report():
+    # Filters come from the URL (?start=...&category=...). Blank means "no filter".
+    # type=int turns "2" into 2, and gives None for a blank or non-number value.
+    filters = {
+        "start": blank_to_none(request.args.get("start")),
+        "end": blank_to_none(request.args.get("end")),
+        "category": request.args.get("category", type=int),
+        "member": request.args.get("member", type=int),
+    }
+    with get_conn() as conn:
+        # Filter dropdowns come from the database, never hard-coded.
+        categories = conn.execute("SELECT category_id, name FROM categories ORDER BY name").fetchall()
+        members = conn.execute("SELECT member_id, name FROM members ORDER BY name").fetchall()
+
+        # Matching rows. Each filter line is skipped when its value is NULL.
+        # The ::date / ::int casts tell Postgres the type even when the value is NULL.
+        rows = conn.execute("""
+            SELECT i.title, c.name AS category, m.name AS member,
+                   l.checkout_date, l.due_date, l.return_date,
+                   CASE WHEN l.return_date IS NOT NULL THEN 'Returned'
+                        WHEN l.due_date < CURRENT_DATE  THEN 'Overdue'
+                        ELSE 'Out' END AS status
+            FROM loans l
+            JOIN items i      ON i.item_id     = l.item_id
+            JOIN categories c ON c.category_id = i.category_id
+            JOIN members m    ON m.member_id   = l.member_id
+            WHERE (%(start)s::date   IS NULL OR l.checkout_date >= %(start)s)
+              AND (%(end)s::date     IS NULL OR l.checkout_date <= %(end)s)
+              AND (%(category)s::int IS NULL OR i.category_id   = %(category)s)
+              AND (%(member)s::int   IS NULL OR l.member_id     = %(member)s)
+            ORDER BY l.checkout_date DESC, l.loan_id DESC
+        """, filters).fetchall()
+
+        # Statistics over the same filtered loans (same WHERE as above).
+        stats = conn.execute("""
+            SELECT COUNT(*)                                          AS total_loans,
+                   COUNT(*) FILTER (WHERE l.return_date IS NULL)     AS still_out,
+                   COUNT(*) FILTER (WHERE l.return_date IS NULL
+                                      AND l.due_date < CURRENT_DATE) AS overdue,
+                   ROUND(100.0 * COUNT(*) FILTER (WHERE l.return_date IS NULL
+                                                    AND l.due_date < CURRENT_DATE)
+                         / NULLIF(COUNT(*), 0), 1)                   AS overdue_rate,
+                   ROUND(AVG(l.return_date - l.checkout_date), 1)    AS avg_days_kept
+            FROM loans l
+            JOIN items i ON i.item_id = l.item_id
+            WHERE (%(start)s::date   IS NULL OR l.checkout_date >= %(start)s)
+              AND (%(end)s::date     IS NULL OR l.checkout_date <= %(end)s)
+              AND (%(category)s::int IS NULL OR i.category_id   = %(category)s)
+              AND (%(member)s::int   IS NULL OR l.member_id     = %(member)s)
+        """, filters).fetchone()
+
+    return render_template("report.html", filters=filters, categories=categories,
+                           members=members, rows=rows, stats=stats)
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=5001)
