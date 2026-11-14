@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if loan.loan_id %}
+  <h1>Edit loan #{{ loan.loan_id }}</h1>
+{% else %}
+  <h1>New loan</h1>
+{% endif %}
+
+<form method="post">
+  <p>
+    <label>Item
+      <select name="item_id" required>
+        <option value="">Choose an item...</option>
+        {% for item in items %}
+          <option value="{{ item.item_id }}"
+            {% if loan.item_id == item.item_id %}selected{% endif %}>{{ item.title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </p>
+  <p>
+    <label>Member
+      <select name="member_id" required>
+        <option value="">Choose a member...</option>
+        {% for member in members %}
+          <option value="{{ member.member_id }}"
+            {% if loan.member_id == member.member_id %}selected{% endif %}>{{ member.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </p>
+  <p><label>Checked out <input type="date" name="checkout_date" value="{{ loan.checkout_date }}" required></label></p>
+  <p><label>Due <input type="date" name="due_date" value="{{ loan.due_date }}" required></label></p>
+  {% if loan.loan_id %}
+  <p><label>Returned <input type="date" name="return_date" value="{{ loan.return_date or '' }}"></label>
+     (leave blank if still out)</p>
+  {% endif %}
+  <button type="submit">Save</button>
+  <a href="{{ url_for('list_loans') }}">Cancel</a>
+</form>
+{% endblock %}
