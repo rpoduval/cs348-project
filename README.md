@@ -24,13 +24,19 @@ Then open http://127.0.0.1:5001. (Port 5001 because macOS's AirPlay Receiver use
 
 Required by the CS348 project AI policy. Keep this updated as the project goes.
 
-### Tools used
-- Claude (Anthropic)
+### Tools used:
+- Claude (Anthropic): the Claude chat app for planning, and Claude Code (an AI assistant in my terminal) for the Stage 2 build
 
-### What AI helped with
-- Brainstorming project ideas and planning the project stages
-- Reviewing my Stage 1 demo recording
-- Git and environment setup
+### What AI helped with:
+- Diagnosing a broken Homebrew line in my shell profile and installing PostgreSQL 16 and psycopg
+- Writing `schema.sql` from my planned design (tables, keys, constraints, indexes)
+- Generating the sample data in `seed.sql`
+- Writing the Flask routes (`app.py`) and Jinja templates: loans list, new/edit/delete, and the report
+- Testing each page and checking the report's numbers against SQL queries
+- Writing a demo script for my Stage 2 video
 
-### How I verified or changed the output
-- 
+### How I verified or changed the output:
+- Had every file explained line by line and made sure I could explain it myself
+- Tested adding, editing and deleting loans and the report in the browser during a practice run
+- Compared the report's statistics with my own queries in psql
+- Checked the official docs for ___ (e.g. psycopg: how `with connection` commits)
