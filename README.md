@@ -28,6 +28,9 @@ Required by the CS348 project AI policy. Keep this updated as the project goes.
 - Claude (Anthropic): the Claude chat app for planning, and Claude Code (an AI assistant in my terminal) for the Stage 2 build
 
 ### What AI helped with:
+- Brainstorming project ideas and planning the project stages
+- Reviewing my Stage 1 demo recording
+- Git and environment setup
 - Diagnosing a broken Homebrew line in my shell profile and installing PostgreSQL 16 and psycopg
 - Writing `schema.sql` from my planned design (tables, keys, constraints, indexes)
 - Generating the sample data in `seed.sql`
@@ -39,4 +42,3 @@ Required by the CS348 project AI policy. Keep this updated as the project goes.
 - Had every file explained line by line and made sure I could explain it myself
 - Tested adding, editing and deleting loans and the report in the browser during a practice run
 - Compared the report's statistics with my own queries in psql
-- Checked the official docs for ___ (e.g. psycopg: how `with connection` commits)
