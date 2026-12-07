@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+import os
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 import psycopg
@@ -11,9 +12,10 @@ DATE_ERROR = "The due date and return date can't be before the checkout date."
 
 
 def get_conn():
-    # Local "cs348" database, logged in as my Mac user (no password).
+    # In the cloud, DATABASE_URL (set in app.yaml) says where the database is.
+    # On my Mac it isn't set, so this uses the local "cs348" database (no password).
     # dict_row returns each row as a dict, so templates can write loan.title.
-    return psycopg.connect("dbname=cs348", row_factory=dict_row)
+    return psycopg.connect(os.environ.get("DATABASE_URL", "dbname=cs348"), row_factory=dict_row)
 
 
 def load_dropdowns(conn):
