@@ -31,10 +31,18 @@ CREATE TABLE loans (
   CHECK (return_date IS NULL OR return_date >= checkout_date)
 );
 
--- Indexes (justified in Stage 3)
+-- Indexes. Postgres already indexes primary keys and UNIQUE columns
+-- (categories.name covers the category dropdown), but not foreign keys.
+
+-- Report: start/end date filter. Loans list: ORDER BY checkout_date.
 CREATE INDEX idx_loans_checkout_date ON loans(checkout_date);
+-- New loan: counting copies still out of an item. Report: loans of each item.
 CREATE INDEX idx_loans_item_id       ON loans(item_id);
+-- Report: member filter.
 CREATE INDEX idx_loans_member_id     ON loans(member_id);
+-- Report: category filter (finds the items in that category).
 CREATE INDEX idx_items_category_id   ON items(category_id);
+-- Member dropdowns (loan form, report): ORDER BY name.
 CREATE INDEX idx_members_name        ON members(name);
+-- Item dropdown (loan form): ORDER BY title.
 CREATE INDEX idx_items_title         ON items(title);
