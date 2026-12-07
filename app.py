@@ -6,6 +6,9 @@ from psycopg.rows import dict_row
 
 app = Flask(__name__)
 
+# Shown when the loans table's CHECK constraints reject the dates.
+DATE_ERROR = "The due date and return date can't be before the checkout date."
+
 
 def get_conn():
     # Local "cs348" database, logged in as my Mac user (no password).
@@ -51,14 +54,53 @@ def list_loans():
 @app.route("/loans/new", methods=["GET", "POST"])
 def new_loan():
     if request.method == "POST":
+        # The submitted form. type=int turns the dropdown values into numbers.
+        loan = {
+            "item_id": request.form.get("item_id", type=int),
+            "member_id": request.form.get("member_id", type=int),
+            "checkout_date": request.form["checkout_date"],
+            "due_date": request.form["due_date"],
+        }
+        try:
+            with get_conn() as conn:
+                # Everything in this block is one transaction. READ COMMITTED is
+                # Postgres's default; it is set here so the choice is visible.
+                conn.isolation_level = psycopg.IsolationLevel.READ_COMMITTED
+
+                # Lock this item's row. Another checkout of the same item waits
+                # here until this transaction commits.
+                item = conn.execute(
+                    "SELECT total_copies FROM items WHERE item_id = %(item_id)s FOR UPDATE",
+                    loan,
+                ).fetchone()
+                if item is None:
+                    abort(400)
+
+                # Copies still out. Under READ COMMITTED this count sees any loan
+                # committed while we were waiting for the lock.
+                out = conn.execute(
+                    """SELECT COUNT(*) AS n FROM loans
+                       WHERE item_id = %(item_id)s AND return_date IS NULL""",
+                    loan,
+                ).fetchone()["n"]
+
+                if out < item["total_copies"]:
+                    conn.execute(
+                        """INSERT INTO loans (item_id, member_id, checkout_date, due_date)
+                           VALUES (%(item_id)s, %(member_id)s, %(checkout_date)s, %(due_date)s)""",
+                        loan,
+                    )
+                    return redirect(url_for("list_loans"))
+            error = "Every copy of that item is checked out right now."
+        except psycopg.errors.CheckViolation:
+            # The table's CHECK rejected the dates; the with block rolled back.
+            error = DATE_ERROR
+
+        # Show the form again with the user's choices and the message.
         with get_conn() as conn:
-            conn.execute(
-                """INSERT INTO loans (item_id, member_id, checkout_date, due_date)
-                   VALUES (%s, %s, %s, %s)""",
-                (request.form["item_id"], request.form["member_id"],
-                 request.form["checkout_date"], request.form["due_date"]),
-            )
-        return redirect(url_for("list_loans"))
+            members, items = load_dropdowns(conn)
+        return render_template("loan_form.html", loan=loan, members=members, items=items,
+                               error=error)
 
     with get_conn() as conn:
         members, items = load_dropdowns(conn)
@@ -70,17 +112,31 @@ def new_loan():
 @app.route("/loans/<int:loan_id>/edit", methods=["GET", "POST"])
 def edit_loan(loan_id):
     if request.method == "POST":
-        with get_conn() as conn:
-            conn.execute(
-                """UPDATE loans
-                   SET item_id = %s, member_id = %s, checkout_date = %s,
-                       due_date = %s, return_date = %s
-                   WHERE loan_id = %s""",
-                (request.form["item_id"], request.form["member_id"],
-                 request.form["checkout_date"], request.form["due_date"],
-                 blank_to_none(request.form["return_date"]), loan_id),
-            )
-        return redirect(url_for("list_loans"))
+        loan = {
+            "loan_id": loan_id,
+            "item_id": request.form.get("item_id", type=int),
+            "member_id": request.form.get("member_id", type=int),
+            "checkout_date": request.form["checkout_date"],
+            "due_date": request.form["due_date"],
+            "return_date": blank_to_none(request.form["return_date"]),
+        }
+        try:
+            with get_conn() as conn:
+                conn.execute(
+                    """UPDATE loans
+                       SET item_id = %(item_id)s, member_id = %(member_id)s,
+                           checkout_date = %(checkout_date)s, due_date = %(due_date)s,
+                           return_date = %(return_date)s
+                       WHERE loan_id = %(loan_id)s""",
+                    loan,
+                )
+            return redirect(url_for("list_loans"))
+        except psycopg.errors.CheckViolation:
+            # The table's CHECK rejected the dates; show the form again with a message.
+            with get_conn() as conn:
+                members, items = load_dropdowns(conn)
+            return render_template("loan_form.html", loan=loan, members=members, items=items,
+                                   error=DATE_ERROR)
 
     with get_conn() as conn:
         loan = conn.execute("SELECT * FROM loans WHERE loan_id = %s", (loan_id,)).fetchone()
@@ -108,6 +164,10 @@ def report():
         "member": request.args.get("member", type=int),
     }
     with get_conn() as conn:
+        # REPEATABLE READ: every query in this block reads the same snapshot, so the
+        # stats always match the rows even if someone saves a loan in between.
+        conn.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
+
         # Filter dropdowns come from the database, never hard-coded.
         categories = conn.execute("SELECT category_id, name FROM categories ORDER BY name").fetchall()
         members = conn.execute("SELECT member_id, name FROM members ORDER BY name").fetchall()
