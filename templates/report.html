@@ -29,7 +29,7 @@
 </form>
 
 <h2>Statistics</h2>
-<table>
+<table class="stats">
   <tr><th>Total loans</th><td>{{ stats.total_loans }}</td></tr>
   <tr><th>Still out</th><td>{{ stats.still_out }}</td></tr>
   <tr><th>Overdue</th><td>{{ stats.overdue }}</td></tr>
@@ -53,7 +53,7 @@
     <td>{{ row.checkout_date }}</td>
     <td>{{ row.due_date }}</td>
     <td>{{ row.return_date or "" }}</td>
-    <td>{{ row.status }}</td>
+    <td class="{{ row.status|lower }}">{{ row.status }}</td>
   </tr>
   {% endfor %}
 </table>

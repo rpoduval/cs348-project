@@ -4,14 +4,68 @@
   <meta charset="utf-8">
   <title>Club Lending Library</title>
   <style>
-    body { font-family: sans-serif; margin: 2rem; }
-    nav a, form label { margin-right: 1rem; }
-    table { border-collapse: collapse; }
-    th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; }
+    /* Plain, readable styling: system font, one accent color, no frameworks. */
+    :root {
+      --text: #1f2328;
+      --muted: #656d76;
+      --line: #d0d7de;
+      --soft: #f6f8fa;
+      --accent: #1f5fbf;
+      --danger: #b42318;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      color: var(--text);
+      line-height: 1.45;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+    h2 { font-size: 1.1rem; margin: 2rem 0 0.75rem; }
+
+    /* Top bar: app name on the left, links on the right */
+    nav { display: flex; gap: 1.25rem; align-items: baseline;
+          padding: 1rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+    nav strong { margin-right: auto; }
+
+    /* Tables: thin lines between rows instead of a full grid */
+    table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    th, td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+    tr:hover td { background: var(--soft); }
+    td.overdue { color: var(--danger); font-weight: 600; }
+    td.returned { color: var(--muted); }
+    table.stats { width: auto; min-width: 22rem; }
+    table.stats th { color: var(--text); font-size: 1rem; font-weight: normal; }
+    table.stats td { font-weight: 600; text-align: right; }
+
+    /* Fields and buttons */
+    input, select, button { font: inherit; color: inherit; padding: 0.35rem 0.5rem;
+                            border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+    button { background: var(--accent); border-color: var(--accent); color: #fff; cursor: pointer; }
+    td button { background: #fff; border-color: var(--line); color: var(--danger); padding: 0.15rem 0.5rem; }
+    td a { margin-right: 0.5rem; }
+
+    /* New/Edit loan form: each label sits above its field */
+    form p { margin: 0 0 1rem; }
+    form p label { display: inline-flex; flex-direction: column; gap: 0.25rem; }
+
+    /* Report filters: one row that wraps on narrow screens */
+    form[method="get"] { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem;
+                         padding: 1rem; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; }
+    form[method="get"] label { display: flex; flex-direction: column; gap: 0.25rem;
+                               font-size: 0.85rem; color: var(--muted); }
+
+    .error { color: var(--danger); background: #fdf0ef; border: 1px solid #f1c4bf;
+             padding: 0.6rem 0.8rem; border-radius: 4px; }
   </style>
 </head>
 <body>
   <nav>
+    <strong>Club Lending Library</strong>
     <a href="{{ url_for('list_loans') }}">Loans</a>
     <a href="{{ url_for('new_loan') }}">New loan</a>
     <a href="{{ url_for('report') }}">Report</a>
