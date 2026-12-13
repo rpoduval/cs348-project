@@ -1,8 +1,10 @@
-# CS348 Project
+# Club Lending Library (CS348 Project)
 
 A database-backed web app built with Flask and PostgreSQL for CS348 (Purdue, Fall 2026): a club lending library where members borrow books, board games and gear.
 
 **Live app:** https://cs348-library-12697.uc.r.appspot.com (Google Cloud: App Engine for the app, Cloud SQL for PostgreSQL for the database)
+
+**Deployment:** the live version runs on App Engine (Python 3.12, gunicorn) with Cloud SQL for PostgreSQL 16. `app.py` reads the database address from the `DATABASE_URL` environment variable, set in App Engine's `app.yaml`. That file holds the database password, so it's kept out of the repo.
 
 ## Setup
 
@@ -26,7 +28,7 @@ Then open http://127.0.0.1:5001. (Port 5001 because macOS's AirPlay Receiver use
 
 ### SQL injection protection
 - Every query in `app.py` uses psycopg placeholders (`%s` or `%(name)s`). psycopg 3 sends the SQL text and the values to PostgreSQL separately (server-side binding), so user input is always treated as a value and can never change the query. No SQL is built with f-strings or `+`.
-- Extra input checks: routes take `<int:loan_id>`, and the report filters use `type=int`, so non-numbers are rejected before any query runs. Dropdowns are not a defense on their own, because anyone can send any value with curl.
+- Extra input checks: routes take `<int:loan_id>` (anything else gets a 404), and the report filters use `type=int` (a non-number is ignored, like a blank filter). Dropdowns are not a defense on their own, because anyone can send any value with curl.
 
 ### Indexes
 
@@ -49,7 +51,7 @@ PostgreSQL indexes primary keys and UNIQUE columns automatically, but not foreig
 
 ## AI Usage
 
-Required by the CS348 project AI policy. Keep this updated as the project goes.
+Required by the CS348 project AI policy.
 
 ### Tools used:
 - Claude (Anthropic): the Claude chat app for planning, and Claude Code (an AI assistant in my terminal) for building Stages 2 and 3
